@@ -1,7 +1,7 @@
 # gamezhub
 Free games to play instantly online or download the APK app. No adverts no subscription
 GAME'Z HUB (gamezhub.co.uk)
-​GAME'Z HUB is a single-file HTML5 web application for browsing, sharing, and launching free, ad-free browser games and downloading offline Android APK files. Built for gamezhub.co.uk (Derry/Londonderry, Northern Ireland, UK), it combines a searchable catalog of 21 main games (GH001–GH021), an animated mobile conveyor shelf (MGH001–MGH007), interactive discovery modals, daily/weekly community features, and local browser persistence.
+​GAME'Z HUB is a single-file HTML5 web application for browsing, sharing, and launching free, ad-free browser games and downloading offline Android APK files. Built for gamezhub.co.uk (Derry/Londonderry, Northern Ireland, UK), it combines a searchable catalog of web games, an animated mobile conveyor shelf, interactive discovery modals, daily/weekly community features, and local browser persistence.
 ​Key Features
 ​Main Game Catalog (GH001–GH021):
 ​21 games with category pills (All, Simulation, Flight, Sports, Creative, Children's, Platform, Role Play, Sci-Fi, Strategy), live search, sorting (Featured, Fav First, A → Z, Z → A, Shuffled), and Shuffle.
