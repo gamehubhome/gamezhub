@@ -23,9 +23,6 @@ GAME'Z HUB (gamezhub.co.uk)
 ​JSON Backup & Local Persistence:
 ​Saves favourites, likes, compact mode, theme, visit count, and daily joke anchor in localStorage.
 ​Supports exporting and importing gamezhub-settings-backup.json from the Settings menu.
-​Admin Analytics Modal:
-​Password-protected local stats viewer (default passcode: 2206) showing visits, GH/MGH counts, starred favourites, and device/session info.
-​Project Structure
 ​The app is delivered as a single self-contained HTML file:
 ​GAME'Z HUB (1).html — Markup, Tailwind CSS configuration, custom CSS themes/animations, and modular vanilla JavaScript (UI, ModalManager, GameModalsModule, BrainteaserModule, FavouritesModule, LikesModule, MobileConveyorModule, SettingsModule, LaughADayModule, MarqueeModule, FeaturedShowcaseModule, CatalogModule, AdminModule, SurpriseWheelModule, GameBattleModule).
 ​Running & Hosting
