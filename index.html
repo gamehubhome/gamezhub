@@ -853,6 +853,18 @@
 
       <nav aria-label="Primary Header Controls" class="flex items-center gap-1.5 sm:gap-2 shrink-0">
         <button
+          id="fullscreenHubBtn"
+          type="button"
+          aria-pressed="false"
+          title="Toggle fullscreen"
+          aria-label="Toggle fullscreen"
+          class="min-h-[38px] sm:min-h-[40px] inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold bg-slate-900 hover:bg-slate-800 text-white border border-slate-700 shadow-2xs transition active:scale-95"
+        >
+          <span id="fullscreenHubIcon" aria-hidden="true">⛶</span>
+          <span id="fullscreenHubLabel" class="hidden md:inline">Fullscreen</span>
+        </button>
+
+        <button
           id="gameBattleHeaderBtn"
           type="button"
           title="Play Game Battle (This or That?)"
@@ -912,6 +924,10 @@
               <button id="compactViewToggleBtn" type="button" role="menuitem" aria-pressed="false" class="w-full min-h-[40px] flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs font-extrabold bg-slate-50 hover:bg-slate-100 text-[#0f172a] border border-slate-200 transition">
                 <span id="compactViewLabel">Compact View</span>
                 <span id="compactStatusBadge" class="px-2 py-0.5 rounded-full text-[10px] font-black bg-slate-200 text-slate-700">Off</span>
+              </button>
+              <button id="openStandaloneWindowBtn" type="button" role="menuitem" class="w-full min-h-[40px] flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs font-extrabold bg-sky-50/80 hover:bg-sky-100 text-sky-950 border border-sky-200 transition">
+                <span>Open App Window</span>
+                <span>↗</span>
               </button>
               <button id="headerTermsBtn" type="button" role="menuitem" data-open-modal="termsModal" class="w-full min-h-[40px] flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs font-extrabold bg-emerald-50/80 hover:bg-emerald-100 text-emerald-950 border border-emerald-200 transition">
                 <span>Terms &amp; Conditions</span>
@@ -3360,11 +3376,65 @@
           const el = document.getElementById('headerVisitorCountText');
           if (el) el.textContent = next === 1 ? '1 Visit' : `${next} Visits`;
         }
+        function registerStandaloneManifest() {
+          try {
+            const manifest = {
+              name: "GAME'Z HUB",
+              short_name: "GAME'Z HUB",
+              start_url: window.location.href,
+              scope: './',
+              display: 'standalone',
+              background_color: '#f0f6fc',
+              theme_color: '#059669'
+            };
+            const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+            const manifestUrl = URL.createObjectURL(blob);
+            let link = document.querySelector('link[rel="manifest"]');
+            if (!link) {
+              link = document.createElement('link');
+              link.rel = 'manifest';
+              document.head.appendChild(link);
+            }
+            link.href = manifestUrl;
+          } catch (e) {}
+        }
+        function isStandaloneDisplay() {
+          return (
+            (typeof window.matchMedia === 'function' && window.matchMedia('(display-mode: standalone)').matches) ||
+            Boolean(window.navigator.standalone)
+          );
+        }
+        function openStandaloneWindow() {
+          if (isStandaloneDisplay()) {
+            UI.showToast("Already running in a standalone app window.");
+            return;
+          }
+          const width = Math.min(1280, Math.max(420, window.screen?.availWidth || 1200));
+          const height = Math.min(900, Math.max(600, window.screen?.availHeight || 820));
+          const features = `popup=yes,width=${width},height=${height},noopener=yes,noreferrer=yes`;
+          try {
+            const win = window.open(window.location.href, 'gamezhub_standalone_app', features);
+            if (win) {
+              win.focus();
+              UI.showToast("Opened GAME'Z HUB in a standalone app window.");
+              return;
+            }
+          } catch (e) {}
+          UI.showToast('Pop-up blocked — use browser menu "Install app" or "Add to Home Screen".');
+        }
         function init() {
           initVisitorCount();
+          registerStandaloneManifest();
           applyTheme(Storage.get(STORAGE_KEYS.THEME, 'daylight'));
           applyLayoutMode('new-look');
           applyCompactMode(Storage.get(STORAGE_KEYS.COMPACT_MODE, 'false') === 'true');
+          const standaloneBtn = document.getElementById('openStandaloneWindowBtn');
+          if (standaloneBtn) {
+            standaloneBtn.addEventListener('click', openStandaloneWindow);
+          }
+          window.addEventListener('appinstalled', () => {
+            UI.showToast("GAME'Z HUB installed as a standalone app.");
+          });
           const themePicker = document.getElementById('themePickerGroup');
           if (themePicker) {
             themePicker.addEventListener('click', (e) => {
@@ -4341,6 +4411,70 @@
         AdminModule.init();
         SurpriseWheelModule.init();
         GameBattleModule.init();
+
+        const requestAppFullscreen = () => {
+          if (document.fullscreenElement || document.webkitFullscreenElement) return;
+          const el = document.documentElement;
+          const req = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+          if (!req) return;
+          try {
+            const result = req.call(el);
+            if (result && typeof result.catch === 'function') {
+              result.catch(() => {});
+            }
+          } catch (e) {}
+        };
+
+        const exitAppFullscreen = () => {
+          const exit = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
+          if (!exit) return;
+          try {
+            const result = exit.call(document);
+            if (result && typeof result.catch === 'function') {
+              result.catch(() => {});
+            }
+          } catch (e) {}
+        };
+
+        const syncFullscreenBtn = () => {
+          const btn = document.getElementById('fullscreenHubBtn');
+          const icon = document.getElementById('fullscreenHubIcon');
+          const label = document.getElementById('fullscreenHubLabel');
+          const active = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+          if (btn) {
+            btn.setAttribute('aria-pressed', String(active));
+            btn.title = active ? 'Exit fullscreen' : 'Enter fullscreen';
+            btn.setAttribute('aria-label', active ? 'Exit fullscreen' : 'Enter fullscreen');
+          }
+          if (icon) icon.textContent = active ? '✕' : '⛶';
+          if (label) label.textContent = active ? 'Exit Full' : 'Fullscreen';
+        };
+
+        const fsBtn = document.getElementById('fullscreenHubBtn');
+        if (fsBtn) {
+          fsBtn.addEventListener('click', () => {
+            const active = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+            if (active) {
+              exitAppFullscreen();
+            } else {
+              requestAppFullscreen();
+            }
+          });
+        }
+        document.addEventListener('fullscreenchange', syncFullscreenBtn);
+        document.addEventListener('webkitfullscreenchange', syncFullscreenBtn);
+        syncFullscreenBtn();
+
+        requestAppFullscreen();
+        window.addEventListener('load', requestAppFullscreen, { once: true });
+
+        const gestureFallback = () => {
+          if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+            requestAppFullscreen();
+          }
+        };
+        document.addEventListener('pointerdown', gestureFallback, { once: true, passive: true });
+        document.addEventListener('keydown', gestureFallback, { once: true });
       });
     })();
   </script>
